@@ -1,0 +1,228 @@
+/* ============================================================
+   Óptica Visión 3D · Estilos del HUD 2D
+   ============================================================ */
+:root {
+  --fondo-panel: rgba(18, 20, 26, 0.62);
+  --borde-panel: rgba(255, 255, 255, 0.12);
+  --texto: #f4f1ea;
+  --texto-suave: #b9b4aa;
+  --acento: #e0b354;
+  --acento-oscuro: #b98a2a;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #14161a;
+  color: var(--texto);
+  font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* ---------- Capa 3D ---------- */
+#escenario { position: fixed; inset: 0; }
+#escenario.espejo { transform: scaleX(-1); }   /* efecto espejo en modo cámara */
+#video, #lienzo3d {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+#video { object-fit: cover; visibility: hidden; }
+#lienzo3d { touch-action: none; }
+
+/* ---------- Utilidades ---------- */
+.oculto { display: none !important; }
+.hud { position: fixed; z-index: 5; }
+.tarjeta {
+  background: var(--fondo-panel);
+  border: 1px solid var(--borde-panel);
+  border-radius: 16px;
+  padding: 14px 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+button { font-family: inherit; cursor: pointer; }
+
+/* ---------- Barra superior ---------- */
+#barraSuperior {
+  top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px;
+  background: linear-gradient(to bottom, rgba(10, 11, 14, 0.7), transparent);
+}
+.logo { font-weight: 700; letter-spacing: 0.5px; font-size: 17px; }
+.logo-icono { color: var(--acento); margin-right: 6px; }
+.acciones-sup { display: flex; gap: 8px; }
+.btn-icono {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--borde-panel);
+  background: var(--fondo-panel); color: var(--texto); font-size: 18px;
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- Radar ---------- */
+#cajaRadar {
+  top: 64px; left: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--fondo-panel); border: 1px solid var(--borde-panel);
+  border-radius: 14px; padding: 8px;
+  backdrop-filter: blur(10px);
+}
+#radar { width: 96px; height: 120px; }
+#estadoRadar { font-size: 11px; color: var(--texto-suave); }
+
+/* ---------- Panel lateral ---------- */
+#panelLateral {
+  right: 12px; top: 50%; transform: translateY(-60%);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.btn-redondo {
+  width: 56px; height: 56px; border-radius: 16px;
+  border: 1px solid var(--borde-panel);
+  background: var(--fondo-panel); color: var(--texto);
+  font-size: 20px; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  backdrop-filter: blur(10px);
+  transition: transform 0.15s, background 0.15s;
+}
+.btn-redondo span { font-size: 10px; color: var(--texto-suave); }
+.btn-redondo:active { transform: scale(0.92); }
+.btn-redondo.activo { background: rgba(224, 179, 84, 0.35); }
+
+#panelAjustes {
+  right: 80px; top: 50%; transform: translateY(-60%);
+  width: 220px;
+}
+#panelAjustes h3 { margin: 0 0 8px; font-size: 14px; }
+#panelAjustes label { display: block; font-size: 12px; color: var(--texto-suave); margin-bottom: 8px; }
+#panelAjustes output { color: var(--texto); float: right; }
+#panelAjustes input[type=range] { width: 100%; accent-color: var(--acento); }
+
+/* ---------- Recomendación ---------- */
+#panelRecomendacion {
+  top: 64px; left: 50%; transform: translateX(-50%);
+  width: min(92vw, 380px); text-align: center;
+}
+#panelRecomendacion h3 { margin: 0 0 4px; }
+#panelRecomendacion p { margin: 4px 0 10px; font-size: 13px; color: var(--texto-suave); }
+#panelRecomendacion .fila-botones { justify-content: center; }
+
+/* ---------- Panel inferior ---------- */
+#panelInferior {
+  left: 0; right: 0; bottom: 0;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(10, 11, 14, 0.85), rgba(10, 11, 14, 0.55) 70%, transparent);
+}
+#ficha {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 8px;
+}
+#ficha strong { display: block; font-size: 17px; }
+#ficha small { color: var(--texto-suave); font-size: 12px; }
+#fichaPrecio { font-size: 18px; font-weight: 700; color: var(--acento); white-space: nowrap; }
+
+#filaOpciones { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 8px; }
+.grupo { display: flex; align-items: center; gap: 8px; }
+.etiqueta { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-suave); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  padding: 0;
+}
+.chip.activo { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(224, 179, 84, 0.45); }
+
+#catalogo {
+  display: flex; gap: 10px;
+  overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: none;
+}
+#catalogo::-webkit-scrollbar { display: none; }
+.tarjeta-modelo {
+  flex: 0 0 auto; width: 118px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--borde-panel);
+  border-radius: 14px; padding: 6px;
+  color: var(--texto); text-align: center;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.tarjeta-modelo canvas { width: 100%; height: 48px; display: block; }
+.tarjeta-modelo .nombre { font-size: 11px; display: block; margin-top: 2px; }
+.tarjeta-modelo .precio { font-size: 11px; color: var(--acento); }
+.tarjeta-modelo.activo { border-color: var(--acento); background: rgba(224, 179, 84, 0.18); transform: translateY(-2px); }
+
+/* ---------- Aviso (toast) ---------- */
+#aviso {
+  position: fixed; z-index: 20;
+  left: 50%; top: 40%; transform: translate(-50%, -50%);
+  background: rgba(10, 11, 14, 0.85); color: var(--texto);
+  padding: 10px 18px; border-radius: 12px; font-size: 14px;
+  max-width: 86vw; text-align: center;
+  pointer-events: none;
+}
+
+/* ---------- Pantalla de inicio ---------- */
+#pantallaInicio {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 30% 20%, #3a3026, #14161a 70%);
+  padding: 20px;
+}
+.tarjeta-inicio { max-width: 400px; text-align: center; }
+.logo-grande { font-size: 46px; color: var(--acento); }
+.tarjeta-inicio h1 { margin: 6px 0; font-size: 30px; }
+.tarjeta-inicio p { color: var(--texto-suave); line-height: 1.45; }
+.tarjeta-inicio small { display: block; color: var(--texto-suave); margin-top: 14px; font-size: 11px; }
+
+.btn-principal, .btn-secundario {
+  display: block; width: 100%;
+  padding: 13px 18px; margin-top: 10px;
+  border-radius: 12px; font-size: 16px; font-weight: 600;
+  text-decoration: none; text-align: center;
+}
+.btn-principal { background: var(--acento); color: #1b1407; border: none; }
+.btn-principal:active { background: var(--acento-oscuro); }
+.btn-secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde-panel); }
+.fila-botones { display: flex; gap: 10px; }
+.fila-botones > * { flex: 1; }
+
+/* ---------- Modales ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 25;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.6); padding: 16px;
+}
+.modal .tarjeta { max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; }
+.modal h3 { margin-top: 0; }
+#imgFoto { width: 100%; border-radius: 10px; display: block; }
+.lista-ayuda { padding-left: 18px; line-height: 1.6; font-size: 14px; }
+kbd {
+  background: rgba(255, 255, 255, 0.14); border-radius: 4px;
+  padding: 1px 5px; font-size: 12px;
+}
+
+/* ---------- Carga ---------- */
+#cargando {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(10, 11, 14, 0.8);
+}
+.spinner {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.2); border-top-color: var(--acento);
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------- Celulares ---------- */
+@media (max-width: 600px) {
+  .logo { font-size: 15px; }
+  .btn-redondo { width: 48px; height: 48px; font-size: 18px; }
+  #panelLateral { top: 42%; }
+  #panelAjustes { right: 70px; width: 190px; }
+  .tarjeta-modelo { width: 104px; }
+  #ficha strong { font-size: 15px; }
+}

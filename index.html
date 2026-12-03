@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#14161a">
+  <title>Óptica Visión 3D · Probador virtual de lentes</title>
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Mapa de importación: le dice al navegador de dónde descargar Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- ===== Capa 3D: video de la cámara + lienzo WebGL ===== -->
+  <div id="escenario">
+    <video id="video" playsinline muted></video>
+    <canvas id="lienzo3d"></canvas>
+  </div>
+
+  <!-- ===== HUD 2D ===== -->
+  <header id="barraSuperior" class="hud">
+    <div class="logo"><span class="logo-icono">◉‿◉</span> Óptica Visión 3D</div>
+    <div class="acciones-sup">
+      <button id="btnModo" class="btn-icono" title="Cambiar entre cámara y maniquí (Espacio)">📷</button>
+      <button id="btnAyuda" class="btn-icono" title="Ayuda">?</button>
+    </div>
+  </header>
+
+  <!-- Radar facial 2D: muestra los puntos que detecta la IA -->
+  <div id="cajaRadar" class="hud oculto">
+    <canvas id="radar" width="240" height="300"></canvas>
+    <span id="estadoRadar">Buscando rostro…</span>
+  </div>
+
+  <!-- Botones laterales -->
+  <nav id="panelLateral" class="hud">
+    <button id="btnFoto" class="btn-redondo" title="Tomar foto (F)">📸<span>Foto</span></button>
+    <button id="btnAnalizar" class="btn-redondo" title="Analizar mi rostro (R)">🔍<span>Rostro</span></button>
+    <button id="btnLuz" class="btn-redondo" title="Cambiar iluminación (L)">💡<span>Luz</span></button>
+    <button id="btnAjustes" class="btn-redondo" title="Ajustar talla y altura">⚙️<span>Ajuste</span></button>
+  </nav>
+
+  <div id="panelAjustes" class="hud tarjeta oculto">
+    <h3>Ajuste del armazón</h3>
+    <label>Talla <output id="valTalla">100%</output>
+      <input id="rangoTalla" type="range" min="85" max="115" value="100">
+    </label>
+    <label>Altura <output id="valAltura">0.0 cm</output>
+      <input id="rangoAltura" type="range" min="-15" max="15" value="0">
+    </label>
+    <label>Iluminación: <output id="valLuz">Tienda</output></label>
+  </div>
+
+  <div id="panelRecomendacion" class="hud tarjeta oculto"></div>
+
+  <!-- Panel inferior: ficha, colores, micas y catálogo -->
+  <section id="panelInferior" class="hud">
+    <div id="ficha">
+      <div>
+        <strong id="fichaNombre">—</strong>
+        <small id="fichaDetalle">—</small>
+      </div>
+      <span id="fichaPrecio">$0</span>
+    </div>
+    <div id="filaOpciones">
+      <div class="grupo"><span class="etiqueta">Armazón</span><div id="colores" class="chips"></div></div>
+      <div class="grupo"><span class="etiqueta">Mica</span><div id="micas" class="chips"></div></div>
+    </div>
+    <div id="catalogo"></div>
+  </section>
+
+  <div id="aviso" class="oculto"></div>
+
+  <!-- ===== Pantalla de inicio ===== -->
+  <div id="pantallaInicio">
+    <div class="tarjeta-inicio">
+      <div class="logo-grande">◉‿◉</div>
+      <h1>Óptica Visión 3D</h1>
+      <p>Pruébate lentes virtuales en tiempo real. La cámara detecta tu rostro y los armazones 3D se acomodan a tu cara cuando te mueves.</p>
+      <button id="btnIniciarCamara" class="btn-principal">📷 Probar con mi cámara</button>
+      <button id="btnIniciarManiqui" class="btn-secundario">🧑 Ver en el maniquí</button>
+      <small>Tu imagen se procesa solo en tu dispositivo; no se envía a ningún servidor.</small>
+    </div>
+  </div>
+
+  <!-- ===== Ventanas modales ===== -->
+  <div id="modalFoto" class="modal oculto">
+    <div class="tarjeta">
+      <h3>Tu foto</h3>
+      <img id="imgFoto" alt="Foto con los lentes">
+      <div class="fila-botones">
+        <a id="btnDescargar" class="btn-principal" download="mis-lentes.png">Descargar</a>
+        <button id="btnCerrarFoto" class="btn-secundario">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalAyuda" class="modal oculto">
+    <div class="tarjeta">
+      <h3>Cómo usar el probador</h3>
+      <ul class="lista-ayuda">
+        <li><b>Catálogo:</b> toca un armazón abajo para probártelo (teclas <kbd>1</kbd>–<kbd>5</kbd>).</li>
+        <li><b>Armazón:</b> elige el color (<kbd>←</kbd> <kbd>→</kbd>).</li>
+        <li><b>Mica:</b> cambia el tipo de lente (<kbd>M</kbd>).</li>
+        <li><b>📸 Foto:</b> guarda una imagen con los lentes (<kbd>F</kbd>).</li>
+        <li><b>🔍 Rostro:</b> estima la forma de tu cara y te recomienda modelos (<kbd>R</kbd>).</li>
+        <li><b>💡 Luz:</b> cambia la iluminación de la tienda (<kbd>L</kbd>).</li>
+        <li><b>⚙️ Ajuste:</b> talla y altura del armazón (<kbd>↑</kbd> <kbd>↓</kbd>).</li>
+        <li><b>📷 / 🧑:</b> cambia entre tu cámara y el maniquí (<kbd>Espacio</kbd>). En el maniquí arrastra para girar y usa la rueda o pellizca para acercar.</li>
+      </ul>
+      <button id="btnCerrarAyuda" class="btn-principal">Entendido</button>
+    </div>
+  </div>
+
+  <div id="cargando" class="oculto">
+    <div class="spinner"></div>
+    <p id="textoCarga">Cargando…</p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
